@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="스위스 허니문">
+<title>스위스 허니문 🇨🇭</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f5f5f7;color:#1d1d1f;max-width:430px;margin:0 auto;min-height:100vh;padding-bottom:72px}
+
+/* Header */
+.hdr{background:#fff;padding:16px 16px 0;border-bottom:1px solid #e5e5ea;position:sticky;top:0;z-index:100}
+.hdr-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.hdr-title{font-size:17px;font-weight:600;color:#1d1d1f}
+.hdr-sub{font-size:12px;color:#8e8e93;margin-top:1px}
+.dday{text-align:right}
+.dday-n{font-size:22px;font-weight:700;color:#007aff;line-height:1}
+.dday-l{font-size:11px;color:#8e8e93}
+
+/* City tabs */
+.city-tabs{display:flex;overflow-x:auto;scrollbar-width:none;gap:0;padding:0 4px}
+.city-tabs::-webkit-scrollbar{display:none}
+.ctab{flex-shrink:0;padding:10px 14px;font-size:13px;font-weight:500;cursor:pointer;border-bottom:2.5px solid transparent;color:#8e8e93;white-space:nowrap;transition:all .2s}
+.ctab.on{font-weight:600;border-bottom-color:var(--cc)}
+.ctab.on .ctab-name{color:var(--cc)}
+
+/* Body */
+.body{padding:14px 14px 0}
+
+/* City banner */
+.city-banner{border-radius:14px;padding:16px 18px;margin-bottom:14px;color:#fff;position:relative;overflow:hidden}
+.city-banner h2{font-size:20px;font-weight:700;margin-bottom:2px}
+.cb-dates{font-size:12px;opacity:.85;margin-bottom:10px}
+.cb-stats{display:flex;gap:8px}
+.cb-stat{background:rgba(255,255,255,.2);border-radius:10px;padding:6px 10px;text-align:center}
+.cb-stat-n{font-size:15px;font-weight:600;color:#fff}
+.cb-stat-l{font-size:10px;color:rgba(255,255,255,.8)}
+
+/* Train card - prominent */
+.train-banner{background:#fff;border-radius:14px;border:1px solid #e5e5ea;margin-bottom:14px;overflow:hidden}
+.train-banner-top{background:var(--cc);padding:10px 14px;display:flex;align-items:center;gap:8px}
+.train-banner-top span{font-size:13px;font-weight:600;color:#fff}
+.train-segs{padding:10px 14px}
+.train-seg{display:flex;align-items:flex-start;gap:10px;padding:7px 0;border-bottom:1px solid #f2f2f7}
+.train-seg:last-child{border-bottom:none;padding-bottom:0}
+.seg-left{text-align:right;width:44px;flex-shrink:0}
+.seg-dep{font-size:13px;font-weight:600;color:#1d1d1f}
+.seg-from{font-size:10px;color:#8e8e93;line-height:1.2}
+.seg-arrow{display:flex;flex-direction:column;align-items:center;padding-top:2px;flex-shrink:0}
+.seg-line{width:1.5px;height:14px;background:#d1d1d6;margin:2px 0}
+.seg-dot{width:7px;height:7px;border-radius:50%;background:var(--cc);border:1.5px solid #fff;box-shadow:0 0 0 1.5px var(--cc)}
+.seg-right{flex:1;min-width:0}
+.seg-to{font-size:13px;font-weight:500;color:#1d1d1f}
+.seg-arr{font-size:11px;color:#8e8e93}
+.seg-note{font-size:11px;color:#8e8e93;margin-top:1px;line-height:1.3}
+.train-warn{background:#fff9f0;padding:8px 14px;border-top:1px solid #e5e5ea;display:flex;gap:7px;align-items:center;font-size:12px;color:#c05600;font-weight:500}
+
+/* Section label */
+.sec-lbl{font-size:12px;font-weight:600;color:#8e8e93;text-transform:uppercase;letter-spacing:.06em;margin:16px 0 8px}
+
+/* Day card */
+.day-card{background:#fff;border-radius:14px;border:1px solid #e5e5ea;margin-bottom:10px;overflow:hidden}
+.day-hdr{display:flex;align-items:center;gap:10px;padding:13px 14px;cursor:pointer;user-select:none;-webkit-user-select:none}
+.day-hdr:active{background:#f5f5f7}
+.day-date{font-size:12px;font-weight:600;color:var(--cc);width:52px;flex-shrink:0;line-height:1.2}
+.day-info{flex:1}
+.day-title{font-size:14px;font-weight:600;color:#1d1d1f;margin-bottom:1px}
+.day-sub{font-size:12px;color:#8e8e93}
+.day-right{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.day-badge{font-size:10px;font-weight:600;padding:2px 8px;border-radius:20px}
+.day-chev{font-size:12px;color:#c7c7cc;transition:transform .2s}
+.day-chev.op{transform:rotate(180deg)}
+.day-body{display:none;border-top:1px solid #f2f2f7}
+.day-body.op{display:block}
+
+/* Timeline items */
+.tl{padding:10px 14px}
+.tl-item{display:flex;gap:10px;margin-bottom:12px;align-items:flex-start}
+.tl-item:last-child{margin-bottom:0}
+.tl-left{width:44px;flex-shrink:0;text-align:right}
+.tl-time{font-size:12px;font-weight:600;color:#8e8e93}
+.tl-icon{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.tl-content{flex:1;min-width:0}
+.tl-name{font-size:13px;font-weight:600;color:#1d1d1f;line-height:1.3;margin-bottom:2px}
+.tl-name.hl{color:var(--cc)}
+.tl-desc{font-size:12px;color:#8e8e93;line-height:1.4}
+.tl-tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px;align-items:center}
+.tag{font-size:10px;font-weight:600;padding:2px 8px;border-radius:20px}
+.tag-must{background:#fff0f0;color:#c0392b}
+.tag-ok{background:#f0fff4;color:#1e8449}
+.tag-tip{background:#f0f4ff;color:#1a5276}
+.tag-rec{background:#fef9e7;color:#784212}
+.map-btn{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:500;color:#007aff;text-decoration:none;margin-top:4px}
+
+/* Highlight star */
+.hstar{display:inline-block;background:var(--cc);color:#fff;border-radius:5px;padding:1px 6px;font-size:10px;font-weight:700;margin-right:4px;vertical-align:middle}
+
+/* Special tip box */
+.tip-box{background:#f0f4ff;border-radius:10px;padding:10px 12px;margin:10px 14px;border-left:3px solid var(--cc)}
+.tip-title{font-size:12px;font-weight:600;color:#1a5276;margin-bottom:3px}
+.tip-desc{font-size:11px;color:#2471a3;line-height:1.5}
+.warn-box{background:#fff9f0;border-radius:10px;padding:10px 12px;margin:8px 14px;border-left:3px solid #e67e22;display:flex;gap:8px;align-items:flex-start}
+.warn-icon{font-size:14px;flex-shrink:0;margin-top:1px}
+.warn-text{font-size:11px;color:#784212;font-weight:500;line-height:1.5}
+
+/* Activity grid */
+.act-section{padding:8px 14px 12px}
+.act-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.act-card{background:#f5f5f7;border-radius:12px;padding:10px}
+.act-em{font-size:22px;margin-bottom:5px}
+.act-name{font-size:12px;font-weight:600;color:#1d1d1f;margin-bottom:2px}
+.act-desc{font-size:11px;color:#8e8e93;line-height:1.3}
+.act-tag{display:inline-block;font-size:10px;font-weight:600;padding:2px 7px;border-radius:10px;margin-top:4px}
+
+/* Dinner section - separate */
+.dinner-section{background:#f9f9fb;border-top:1px solid #f2f2f7;padding:12px 14px}
+.dinner-title{font-size:11px;font-weight:600;color:#8e8e93;text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px}
+.dinner-opts{display:flex;flex-direction:column;gap:7px}
+.dinner-opt{background:#fff;border-radius:11px;border:1.5px solid #e5e5ea;padding:10px 12px;cursor:pointer;display:flex;gap:10px;align-items:flex-start;transition:border-color .15s}
+.dinner-opt.picked{border-color:var(--cc);background:#fafeff}
+.dinner-em{font-size:20px;flex-shrink:0}
+.dinner-info{flex:1;min-width:0}
+.dinner-name{font-size:13px;font-weight:600;color:#1d1d1f;margin-bottom:2px;display:flex;align-items:center;gap:6px}
+.dinner-picked-badge{font-size:10px;background:var(--cc);color:#fff;border-radius:10px;padding:1px 7px;font-weight:600}
+.dinner-desc{font-size:11px;color:#8e8e93;line-height:1.4;margin-bottom:4px}
+.dinner-tags{display:flex;gap:4px;flex-wrap:wrap}
+.dinner-foot{display:flex;align-items:center;justify-content:space-between;margin-top:6px}
+.dinner-addr{font-size:10px;color:#c7c7cc}
+
+/* Route cards */
+.route-card{background:#fff;border-radius:10px;border:1px solid #e5e5ea;margin-bottom:7px;overflow:hidden}
+.route-hdr{display:flex;align-items:center;gap:8px;padding:10px 12px;cursor:pointer}
+.route-hdr:active{background:#f5f5f7}
+.route-badge{font-size:10px;font-weight:600;padding:3px 9px;border-radius:20px;flex-shrink:0}
+.route-title{font-size:13px;font-weight:500;color:#1d1d1f;flex:1}
+.route-body{display:none;padding:10px 12px;border-top:1px solid #f2f2f7;background:#fafafa}
+.route-body.op{display:block}
+.route-step{display:flex;gap:8px;margin-bottom:7px;font-size:12px;align-items:flex-start}
+.route-step:last-child{margin-bottom:0}
+.rs-dot{width:6px;height:6px;border-radius:50%;background:var(--cc);flex-shrink:0;margin-top:4px}
+.rs-warn{background:#e74c3c}
+.rs-text{color:#8e8e93;line-height:1.4}
+.rs-text b{color:#1d1d1f;font-weight:600}
+
+/* Info strip */
+.info-strip{background:#f5f5f7;border-radius:9px;padding:8px 12px;margin-bottom:6px;display:flex;align-items:center;gap:8px;font-size:12px;color:#1d1d1f}
+.info-icon{font-size:14px;flex-shrink:0}
+
+/* Checklist tab */
+.ck-section{margin-bottom:16px}
+.ck-group-title{font-size:13px;font-weight:700;padding:8px 12px;border-radius:10px;margin-bottom:8px;display:flex;align-items:center;gap:7px}
+.ck-item{background:#fff;border-radius:11px;border:1px solid #e5e5ea;padding:11px 13px;margin-bottom:7px;display:flex;gap:12px;align-items:flex-start;cursor:pointer;transition:opacity .15s}
+.ck-item.done{opacity:.45}
+.ck-box{width:22px;height:22px;border-radius:6px;border:2px solid #d1d1d6;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .15s;font-size:13px;color:#fff}
+.ck-box.chk{background:var(--cc);border-color:var(--cc)}
+.ck-name{font-size:13px;font-weight:600;color:#1d1d1f;margin-bottom:2px}
+.ck-desc{font-size:12px;color:#8e8e93;line-height:1.4}
+.ck-link{font-size:11px;color:#007aff;text-decoration:none;display:inline-block;margin-top:4px}
+
+/* Pack tab */
+.pack-cat-title{font-size:12px;font-weight:600;color:#8e8e93;text-transform:uppercase;letter-spacing:.05em;margin:16px 0 8px;display:flex;align-items:center;gap:6px}
+.pack-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin-bottom:4px}
+.pack-item{background:#fff;border-radius:11px;border:1px solid #e5e5ea;padding:10px;display:flex;gap:8px;align-items:flex-start;cursor:pointer;transition:opacity .15s}
+.pack-item.done{opacity:.4}
+.pack-chk{width:18px;height:18px;border-radius:5px;border:2px solid #d1d1d6;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .15s;font-size:11px;color:#fff;margin-top:1px}
+.pack-chk.on{background:var(--cc);border-color:var(--cc)}
+.pack-name{font-size:12px;font-weight:600;color:#1d1d1f;line-height:1.3}
+.pack-desc{font-size:10px;color:#8e8e93;margin-top:1px;line-height:1.3}
+.pack-must{font-size:10px;color:#c0392b;font-weight:600}
+
+/* Progress bar */
+.prog-wrap{margin-bottom:14px}
+.prog-bar{height:4px;background:#e5e5ea;border-radius:2px;overflow:hidden;margin-bottom:5px}
+.prog-fill{height:100%;border-radius:2px;background:var(--cc);transition:width .3s}
+.prog-text{font-size:12px;color:#8e8e93;text-align:right}
+
+/* Bottom nav */
+.bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:rgba(255,255,255,.95);backdrop-filter:blur(10px);border-top:1px solid #e5e5ea;display:flex;padding:8px 0 calc(8px + env(safe-area-inset-bottom));z-index:200}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;padding:4px 0;opacity:.45;transition:opacity .15s}
+.nav-item.on{opacity:1}
+.nav-icon{font-size:22px}
+.nav-label{font-size:10px;font-weight:500;color:#1d1d1f}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="hdr-top">
+    <div>
+      <div class="hdr-title">스위스 허니문 🇨🇭</div>
+      <div class="hdr-sub">June 1–12 · 11박 12일</div>
+    </div>
+    <div class="dday">
+      <div class="dday-n" id="ddnum">-</div>
+      <div class="dday-l">출발까지</div>
+    </div>
+  </div>
+  <div class="city-tabs" id="city-tabs"></div>
+</div>
+
+<div class="body" id="body"></div>
+
+<div class="bottom-nav">
+  <div class="nav-item on" onclick="switchNav(0)" id="nav0"><div class="nav-icon">🗓</div><div class="nav-label">일정</div></div>
+  <div class="nav-item" onclick="switchNav(1)" id="nav1"><div class="nav-icon">✅</div><div class="nav-label">예약</div></div>
+  <div class="nav-item" onclick="switchNav(2)" id="nav2"><div class="nav-icon">🎒</div><div class="nav-label">준비물</div></div>
+</div>
+
+<script>
+const gm=q=>`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
+const picks={},ck={},pk={};
+let curCity=0,curNav=0;
+
+const C=['#534AB7','#0F6E56','#185FA5','#854F0B','#993556'];
+
+const CITIES=[
+{name:'Zürich',short:'취리히',dates:'June 1~2',color:'#534AB7',nights:1,
+ stats:[{n:'1박',l:'숙박'},{n:'50분',l:'기차'},{n:'4개',l:'식당 옵션'}],
+ train:{title:'Zürich → Luzern 이동 (June 2)',warn:null,segs:[
+  {from:'Zürich HB',dep:'09:00',to:'Luzern',arr:'09:50',dur:'50분',note:'IC 직행 · CHF 23 / Swiss Travel Pass 무료'}
+ ]},
+ days:[
+  {date:'6/1',title:'도착 & 구시가 탐방',sub:'✈ Airport 10:25 도착',dot:true,items:[
+   {t:'10:25',em:'✈',ib:'#EEEDFE',ic:'#534AB7',name:'Zürich Airport 도착',desc:'공항철도로 시내(HB) 10분 · CHF 6.80',map:'Zurich Airport'},
+   {t:'11:30',em:'🏨',ib:'#EEEDFE',ic:'#534AB7',name:'호텔 체크인 & 짐 보관',desc:'체크인 전이면 짐만 맡기고 출발'},
+   {t:'12:30',em:'🥗',ib:'#F5C4B3',ic:'#993C1D',name:'점심 — Hiltl',desc:'세계 최초 채식 레스토랑(1898) · 뷔페식 · CHF 30~',map:'Hiltl Zurich'},
+   {t:'14:00',em:'🏔',ib:'#EEEDFE',ic:'#534AB7',name:'Lindenhügel',desc:'구시가 최고 전망. 현지인 산책 명소. 관광객 적음',map:'Lindenhügel Zurich',hl:true,hs:'추천',tag:'tip'},
+   {t:'15:00',em:'⛪',ib:'#EEEDFE',ic:'#534AB7',name:'St. Peter Church → Grossmünster',desc:'유럽 최대 교회 시계탑 → 취리히 상징 성당. 도보 연결',map:'Grossmünster Zurich'},
+   {t:'16:30',em:'🚶',ib:'#EEEDFE',ic:'#534AB7',name:'Niederdorf 골목 산책',desc:'현지인이 즐기는 구시가 골목길',map:'Niederdorf Zurich'},
+   {t:'18:30',em:'☕',ib:'#F5C4B3',ic:'#993C1D',name:'카페 — Conditorei Schober',desc:'1850년대 카페 · 최고 핫초코 + 케이크',map:'Café Conditorei Schober Zurich'},
+  ],
+  dinner:{opts:[
+   {em:'🍺',name:'Zeughauskeller',desc:'1487년 무기고 건물 비어홀. Zürcher Geschnetzeltes + Rösti 추천',tags:['전통 Swiss','CHF 30~50','예약 권장'],map:'Zeughauskeller Zurich',addr:'Bahnhofstrasse 28A'},
+   {em:'🥘',name:'Josef',desc:'Langstrasse 힙한 로컬 구역. 미슐랭 빕 구르망. 소접시 공유 스타일',tags:['모던 캐주얼','CHF 20~40','예약 필수'],map:'Restaurant Josef Zurich Langstrasse',addr:'Gasometerstrasse 24'},
+   {em:'🌿',name:'Weisses Rössli',desc:'여름 정원 테라스. 지중해+Swiss 퓨전. 데이트 분위기 최고',tags:['지중해 퓨전','CHF 35~55','예약 권장'],map:'Weisses Rössli Zurich',addr:'Sihlstrasse 28'},
+   {em:'🧀',name:'Brasserie Johanniter',desc:'Niederdorf 로컬 브라스리. 현지인이 더 많음. 치즈 Fondue + 가성비',tags:['로컬 Brasserie','CHF 25~40'],map:'Brasserie Johanniter Zurich Niederdorf',addr:'Niederdorfstrasse 70'},
+  ],picked:0}},
+  {date:'6/2',title:'Luzern 이동',sub:'→ 기차 09:00 출발',dot:false,items:[
+   {t:'07:30',em:'☕',ib:'#F5C4B3',ic:'#993C1D',name:'간단한 아침',desc:'호텔 근처 카페 · 크루아상 + 커피'},
+   {t:'09:00',em:'🚂',ib:'#D3D1C7',ic:'#5F5E5A',name:'Zürich HB → Luzern 출발',desc:'IC 직행 50분 · 창가 오른쪽 추천',map:'Zurich Hauptbahnhof'},
+   {t:'09:50',em:'📍',ib:'#9FE1CB',ic:'#085041',name:'Luzern 도착',desc:'역에서 구시가 도보 5분'},
+  ]}
+ ]},
+
+{name:'Luzern',short:'루체른',dates:'June 2~4',color:'#0F6E56',nights:2,
+ stats:[{n:'2박',l:'숙박'},{n:'1h 48m',l:'이동'},{n:'Pilatus',l:'산악'}],
+ train:{title:'Luzern → Grindelwald 이동 (June 4)',warn:null,segs:[
+  {from:'Luzern',dep:'08:06',to:'Interlaken Ost',arr:'09:54',dur:'1시간 48분',note:'Luzern-Interlaken Express · 오른쪽 자리 추천. 풍경 최고'},
+  {from:'Interlaken Ost',dep:'10:02',to:'Grindelwald',arr:'10:37',dur:'35분',note:'BOB 로컬 열차 · Grindelwald Village 하차 (Terminal 아님)'}
+ ]},
+ days:[
+  {date:'6/2',title:'Kapellbrücke & 구시가',sub:'오후 도착',dot:true,items:[
+   {t:'12:00',em:'🌉',ib:'#9FE1CB',ic:'#085041',name:'Kapellbrücke & 구시가',desc:'도착 후 바로 방문. 목조 지붕 다리. 오전이 더 예쁘지만 오후도 충분',map:'Kapellbrücke Lucerne',hl:true,hs:'필수'},
+   {t:'13:30',em:'🐟',ib:'#9FE1CB',ic:'#085041',name:'점심 — Restaurant Schiff',desc:'호수 앞 테라스. Luzern 피시 수프 + Rösti',map:'Restaurant Schiff Luzern'},
+   {t:'15:00',em:'🦁',ib:'#9FE1CB',ic:'#085041',name:'빈사의 사자상 → Glacier Garden',desc:'도보 30분 코스',map:'Löwendenkmal Luzern'},
+   {t:'17:00',em:'⛵',ib:'#9FE1CB',ic:'#085041',name:'Luzern 호수 일반 페리',desc:'관광선 아닌 일반 노선. 현지인 이용, 절반 가격으로 호수 감상',map:'Luzern Bahnhofquai',hl:true,hs:'현지팁',tag:'tip'},
+  ],
+  dinner:{opts:[
+   {em:'🍽',name:'Wirtshaus Galliker',desc:'1856년 최고령 레스토랑. Kalbsleber(송아지 간) 필수. 현지인 단골',tags:['전통 Swiss','CHF 30~50','현지인 단골'],map:'Wirtshaus Galliker Luzern',addr:'Löwengraben 2'},
+   {em:'🐟',name:'Restaurant Schiff',desc:'호수 앞 테라스. 저녁 분위기 낭만적. 피시 요리 + Raclette',tags:['호수 테라스','CHF 35~55'],map:'Restaurant Schiff Luzern',addr:'Unter der Egg 8'},
+  ],picked:0}},
+  {date:'6/3',title:'Pilatus 등반',sub:'세계 최급경사 톱니바퀴 열차',dot:true,items:[
+   {t:'08:00',em:'☕',ib:'#9FE1CB',ic:'#085041',name:'아침 — Confiserie Heini',desc:'Luzern 명물 Leckerlialp 쿠키 & 조식. 선물용 쇼핑도',map:'Confiserie Heini Luzern'},
+   {t:'09:00',em:'⛰',ib:'#9FE1CB',ic:'#085041',name:'Pilatus 등반',desc:'세계 최급경사 톱니바퀴 열차 · 왕복 CHF 72 · 날씨 맑을 시 우선',map:'Pilatus Kulm',hl:true,hs:'강력추천',tag:'rec'},
+   {t:'',em:'ℹ️',ib:'#D3D1C7',ic:'#5F5E5A',name:'Rigi 대안',desc:'날씨 나쁘면 Rigi 선택. 현지인 선호 일출·일몰 명소. Pilatus보다 한산',map:'Rigi Kulm',tag:'ok'},
+   {t:'16:00',em:'🛍',ib:'#9FE1CB',ic:'#085041',name:'구시가 쇼핑 & 자유 시간',desc:'초콜릿·시계 선물. Confiserie Heini 추가 쇼핑'},
+  ],
+  dinner:{opts:[
+   {em:'🍽',name:'Wirtshaus Galliker',desc:'1856년 최고령 레스토랑. 현지인 단골. 분위기 따뜻함',tags:['전통 Swiss','현지인'],map:'Wirtshaus Galliker Luzern',addr:'Löwengraben 2'},
+   {em:'🐟',name:'Restaurant Schiff',desc:'호수 테라스 저녁. 피시 요리 + Raclette',tags:['호수 테라스'],map:'Restaurant Schiff Luzern',addr:'Unter der Egg 8'},
+  ],picked:0}},
+  {date:'6/4',title:'Grindelwald 이동',sub:'→ 기차 08:06 출발',dot:false,items:[
+   {t:'08:06',em:'🚂',ib:'#D3D1C7',ic:'#5F5E5A',name:'Luzern 출발 → Grindelwald',desc:'Luzern-Interlaken Express → BOB 열차 · 총 2시간 30분',map:'Luzern Bahnhof'},
+   {t:'10:37',em:'📍',ib:'#85B7EB',ic:'#0C447C',name:'Grindelwald 도착',desc:'Eiger 북벽 첫 대면'},
+   {t:'12:00',em:'🧀',ib:'#85B7EB',ic:'#0C447C',name:'점심 & 마을 탐방',desc:'Onkel Tom\'s Hütte Fondue 입문',map:"Onkel Tom Hütte Grindelwald"},
+   {t:'14:00',em:'🚡',ib:'#85B7EB',ic:'#0C447C',name:'First 케이블카 오후 체험',desc:'마지막 하산 18:00 · Eiger 조망 + First Cliff Walk (무료) + First Flyer 집라인 선택',map:'First Grindelwald',hl:true,hs:'추천',tag:'tip'},
+  ]}
+ ]},
+
+{name:'Grindelwald',short:'그린델발트',dates:'June 4~7',color:'#185FA5',nights:3,
+ stats:[{n:'3박',l:'숙박'},{n:'2,168m',l:'First'},{n:'3,454m',l:'Jungfraujoch'}],
+ train:{title:'Grindelwald → Zermatt 이동 (June 7)',warn:null,segs:[
+  {from:'Grindelwald',dep:'09:02',to:'Interlaken Ost',arr:'09:37',dur:'35분',note:'BOB 로컬 열차'},
+  {from:'Interlaken Ost',dep:'09:43',to:'Spiez',arr:'10:02',dur:'19분',note:'IC 직행'},
+  {from:'Spiez',dep:'10:04',to:'Visp',arr:'10:55',dur:'51분',note:'IC 직행'},
+  {from:'Visp',dep:'11:00',to:'Zermatt',arr:'11:57',dur:'57분',note:'MGBahn · 총 약 2시간 55분'}
+ ]},
+ days:[
+  {date:'6/5',title:'패러글라이딩 + 사진 촬영',sub:'✅ 예약 완료된 일정',dot:true,items:[
+   {t:'07:30',em:'🥐',ib:'#85B7EB',ic:'#0C447C',name:'아침 — Bäckerei Ringgenberg',desc:'현지 베이커리 · 패러글라이딩 전 과식 금지!',map:'Bäckerei Ringgenberg Grindelwald'},
+   {t:'08:30',em:'🚂',ib:'#D3D1C7',ic:'#5F5E5A',name:'Grindelwald → Interlaken 출발',desc:'BOB 열차 35분 · Interlaken Ost 확인'},
+   {t:'09:30',em:'🪂',ib:'#85B7EB',ic:'#0C447C',name:'Interlaken 패러글라이딩',desc:'예약 완료 · 비행 약 15~20분 · Alps 위 허니문',map:'Paragliding Interlaken',hl:true,hs:'예약완료',tag:'must'},
+   {t:'11:30',em:'🚂',ib:'#D3D1C7',ic:'#5F5E5A',name:'Interlaken → Grindelwald 귀환',desc:'BOB 열차 35분'},
+   {t:'13:00',em:'🧀',ib:'#85B7EB',ic:'#0C447C',name:'점심 — Restaurant Grindelwaldblick',desc:'현지인 알프 레스토랑. Raclette 필수',map:'Restaurant Grindelwaldblick',hl:true,hs:'현지팁',tag:'tip'},
+   {t:'15:00',em:'📸',ib:'#85B7EB',ic:'#0C447C',name:'Grindelwald 사진 촬영',desc:'Eiger 북벽 배경 · First 마을 일대 추천',map:'First Grindelwald',hl:true,hs:'예약완료',tag:'must'},
+  ],
+  dinner:{opts:[
+   {em:'🧀',name:'Onkel Tom\'s Hütte',desc:'Fondue 전문점. 가격 합리적. 허니문 분위기 따뜻함',tags:['Fondue','CHF 30~45'],map:"Onkel Tom Hütte Grindelwald",addr:'Dorfstrasse 21'},
+   {em:'🏔',name:'Restaurant Grindelwaldblick',desc:'알프 레스토랑 저녁. Raclette + Eiger 석양 뷰',tags:['알프 레스토랑','현지인'],map:'Restaurant Grindelwaldblick Grindelwald',addr:'Grindelwald'},
+  ],picked:0}},
+  {date:'6/6',title:'Jungfraujoch 완전 정복',sub:'유럽의 지붕 3,454m',dot:true,special:'jf',items:[
+   {t:'06:30',em:'🌅',ib:'#85B7EB',ic:'#0C447C',name:'기상 & 든든한 아침',desc:'고산 증세 대비 충분히 · 물 1.5L · 방한 레이어링 (정상 0~-5도)'},
+   {t:'07:15',em:'🚶',ib:'#D3D1C7',ic:'#5F5E5A',name:'Grindelwald Terminal 이동',desc:'버스 또는 택시 약 10분',map:'Grindelwald Terminal Eiger Express'},
+   {t:'07:30',em:'🚡',ib:'#85B7EB',ic:'#0C447C',name:'Eiger Express 탑승',desc:'Eiger 북벽 근접 3인승 곤돌라 15분 → Eigergletscher 환승 → Jungfraujoch 26분',map:'Eiger Express Grindelwald Terminal',hl:true,hs:'추천 루트',tag:'tip'},
+   {t:'08:05',em:'🏔',ib:'#85B7EB',ic:'#0C447C',name:'Jungfraujoch 3,454m 도착',desc:'도착 후 10분 실내 적응 필수. 천천히 이동',hl:true,hs:'정상 도착'},
+   {t:'08:15',em:'🔭',ib:'#85B7EB',ic:'#0C447C',name:'Sphinx Observatory',desc:'엘리베이터 100m 상승 → 3,571m. Aletsch Glacier 360도 파노라마',map:'Sphinx Observatory Jungfraujoch',hl:true,hs:'필수',tag:'must'},
+   {t:'09:00',em:'❄️',ib:'#85B7EB',ic:'#0C447C',name:'Glacier Plateau 야외 체험',desc:'실제 빙하 위 걷기 · 눈사람·눈싸움 · 허니문 사진 최고 포인트',hl:true,hs:'필수',tag:'must'},
+   {t:'09:30',em:'🧊',ib:'#85B7EB',ic:'#0C447C',name:'Ice Palace & Alpine Sensation',desc:'빙하 속 250m 얼음 궁전 + 터널 복도 전시. 얼음 조각상·채플',map:'Ice Palace Jungfraujoch',hl:true,hs:'필수',tag:'must'},
+   {t:'10:15',em:'🍽',ib:'#F5C4B3',ic:'#993C1D',name:'정상 레스토랑 점심',desc:'Aletsch Restaurant 또는 Crystal Restaurant. 3,454m에서 Swiss Fondue!',map:'Jungfraujoch Restaurant Top of Europe',tag:'rec'},
+   {t:'11:00',em:'🍫',ib:'#85B7EB',ic:'#0C447C',name:'Lindt Chocolate Heaven & 쇼핑',desc:'무료 시식 + 면세 쇼핑. 세계 최고 고지 우체국에서 엽서 발송',tag:'ok'},
+   {t:'12:30',em:'🚂',ib:'#9FE1CB',ic:'#085041',name:'하산 — Lauterbrunnen 방면',desc:'Jungfraujoch → Kleine Scheidegg(37분) → Wengen(13분) → Lauterbrunnen(13분). 올라갈 때와 다른 루트로 폭포 계곡 경험',hl:true,hs:'추천 하산',tag:'tip'},
+   {t:'14:00',em:'💧',ib:'#9FE1CB',ic:'#085041',name:'Trümmelbach Falls',desc:'유럽 최대 지하 폭포 · 빙하수 초당 20,000L · CHF 11 · 09:00~17:00',map:'Trümmelbach Falls Lauterbrunnen',hl:true,hs:'강력추천',tag:'ok'},
+   {t:'15:15',em:'💦',ib:'#9FE1CB',ic:'#085041',name:'Staubbachfall & Lauterbrunnen 마을',desc:'297m 높이 폭포 · 72개 폭포 계곡 산책 · 무료',map:'Staubbachfall Lauterbrunnen',tag:'ok'},
+   {t:'16:00',em:'🚂',ib:'#D3D1C7',ic:'#5F5E5A',name:'Lauterbrunnen → Grindelwald 귀환',desc:'Lauterbrunnen → Interlaken Ost(20분) → Grindelwald(35분) · 16:55 도착',map:'Lauterbrunnen Bahnhof'},
+  ],
+  dinner:{opts:[
+   {em:'🧀',name:'Onkel Tom\'s Hütte',desc:'Fondue 전문점',tags:['Fondue'],map:"Onkel Tom Hütte Grindelwald",addr:'Dorfstrasse 21'},
+   {em:'🏔',name:'Restaurant Grindelwaldblick',desc:'알프 레스토랑. Raclette + 석양',tags:['알프','현지인'],map:'Restaurant Grindelwaldblick Grindelwald',addr:'Grindelwald'},
+  ],picked:0}},
+  {date:'6/7',title:'Zermatt 이동',sub:'→ 기차 09:02 출발',dot:false,items:[
+   {t:'07:30',em:'☕',ib:'#85B7EB',ic:'#0C447C',name:'조식 & 체크아웃',desc:'짐 정리 · Zermatt 차량 반입 금지 주의'},
+   {t:'09:02',em:'🚂',ib:'#D3D1C7',ic:'#5F5E5A',name:'Grindelwald → Zermatt 출발',desc:'→ Interlaken Ost → Spiez → Visp → Zermatt · 총 약 2시간 55분',map:'Grindelwald Bahnhof'},
+   {t:'11:57',em:'📍',ib:'#FAEEDA',ic:'#633806',name:'Zermatt 도착',desc:'Matterhorn 첫 대면. 전기 택시로 호텔'},
+  ]}
+ ]},
+
+{name:'Zermatt',short:'체르마트',dates:'June 7~10',color:'#854F0B',nights:3,
+ stats:[{n:'3박',l:'숙박'},{n:'3,883m',l:'Glacier Paradise'},{n:'3,089m',l:'Gornergrat'}],
+ train:{title:'Zermatt → Montreux 이동 (June 10)',warn:null,segs:[
+  {from:'Zermatt',dep:'09:00',to:'Visp',arr:'10:07',dur:'1시간 7분',note:'MGBahn'},
+  {from:'Visp',dep:'10:09',to:'Montreux',arr:'11:21',dur:'1시간 12분',note:'IC 직행 · Lake Geneva 포도밭 뷰 환상적 · 총 약 2시간 20분'}
+ ]},
+ days:[
+  {date:'6/8',title:'Matterhorn 일출 + Gornergrat',sub:'최고의 하루',dot:true,items:[
+   {t:'05:30',em:'🌄',ib:'#FAEEDA',ic:'#633806',name:'Matterhorn 일출 감상',desc:'역 광장에서 붉게 물드는 Matterhorn. 허니문 최고 순간. 일출 약 05:20~06:00',map:'Zermatt Matterhorn',hl:true,hs:'강력추천',tag:'must'},
+   {t:'07:30',em:'☕',ib:'#FAEEDA',ic:'#633806',name:'아침 — Fuchs Patisserie',desc:'Matterhorn 뷰 카페 · 크루아상 + 커피. 현지인 아침 단골',map:'Fuchs Patisserie Zermatt'},
+   {t:'09:00',em:'🚂',ib:'#FAEEDA',ic:'#633806',name:'Gornergrat 열차',desc:'Matterhorn 정면 뷰 3,089m · CHF 44~ · 오전 탑승 권장',map:'Gornergrat Zermatt',hl:true,hs:'예약권장',tag:'rec'},
+   {t:'09:35',em:'🏔',ib:'#FAEEDA',ic:'#633806',name:'Gornergrat 정상 (3,089m)',desc:'Matterhorn + Monte Rosa + 29개 봉우리 파노라마'},
+   {t:'11:00',em:'🥾',ib:'#FAEEDA',ic:'#633806',name:'Riffelsee 하이킹 하산',desc:'Matterhorn 반영 사진 명소 · 편도 약 1.5시간. 쉬운 코스',map:'Riffelsee Zermatt',hl:true,hs:'포토스팟',tag:'tip'},
+   {t:'13:00',em:'🍽',ib:'#FAEEDA',ic:'#633806',name:'점심 — Riffelberg Restaurant',desc:'Matterhorn 뷰 테라스',map:'Riffelberg Restaurant Zermatt'},
+   {t:'14:30',em:'🚶',ib:'#FAEEDA',ic:'#633806',name:'Zermatt 마을 & English Cemetery',desc:'Matterhorn 초등반자 안식처. 조용하고 감동적',map:'English Cemetery Zermatt',tag:'tip'},
+   {t:'16:00',em:'🛍',ib:'#FAEEDA',ic:'#633806',name:'마을 쇼핑',desc:'Swiss 나이프·시계·Matterhorn 기념품. Bahnhofstrasse 골목'},
+  ],
+  dinner:{opts:[
+   {em:'🫕',name:'Whymper Stube',desc:'Fondue·Raclette 현지 최고. 허니문 언급 시 창가 자리 요청',tags:['현지 최고','예약 필수'],map:'Whymper Stube Zermatt',addr:'Bahnhofstrasse 80'},
+   {em:'🍕',name:'Restaurant du Pont',desc:'현지인 평일 저녁 단골. 피자·파스타·Rösti',tags:['현지인','CHF 25~40'],map:'Restaurant du Pont Zermatt',addr:'Zermatt'},
+  ],picked:0}},
+  {date:'6/9',title:'Matterhorn Glacier Paradise',sub:'유럽 최고 케이블카 3,883m',dot:true,special:'gp',items:[
+   {t:'08:30',em:'☕',ib:'#FAEEDA',ic:'#633806',name:'아침 — Fuchs Patisserie',desc:'출발 전 날씨 앱 확인 필수. 구름 없는 날 우선'},
+   {t:'09:30',em:'🚡',ib:'#FAEEDA',ic:'#633806',name:'Glacier Paradise 케이블카',desc:'Zermatt → Furi → Trockener Steg(2,939m) → Klein Matterhorn(3,883m) · 총 약 40분',map:'Matterhorn Glacier Paradise Zermatt',hl:true,hs:'예약필수',tag:'must'},
+   {t:'10:10',em:'🏔',ib:'#FAEEDA',ic:'#633806',name:'360° Viewing Platform',desc:'유럽 최고 전망대. 38개 4,000m급 봉우리 + 14개 빙하. 스위스·프랑스·이탈리아 3개국 조망',hl:true,hs:'필수',tag:'must'},
+   {t:'10:40',em:'🧊',ib:'#FAEEDA',ic:'#633806',name:'Glacier Palace (빙하 궁전)',desc:'지하 15m 빙하 속 얼음 궁전. 자연 얼음 조각·아이스 슬라이드',hl:true,hs:'필수',tag:'must'},
+   {t:'11:20',em:'🎬',ib:'#FAEEDA',ic:'#633806',name:'Cinema Lounge',desc:'Matterhorn 등반 역사 영상. 따뜻하게 쉬면서 감상. 무료',tag:'ok'},
+   {t:'11:50',em:'🛷',ib:'#FAEEDA',ic:'#633806',name:'Snow Tubing',desc:'정상 야외. 6월에도 눈 위 튜빙. 무료 (컨디션 따라). 허니문 포토',tag:'ok'},
+   {t:'12:30',em:'🍽',ib:'#F5C4B3',ic:'#993C1D',name:'정상 레스토랑 점심',desc:'유럽 가장 높은 산악 레스토랑 중 하나. Matterhorn 뷰',map:'Matterhorn Glacier Paradise Restaurant',tag:'rec'},
+   {t:'13:30',em:'🚡',ib:'#FAEEDA',ic:'#633806',name:'Schwarzsee 중간 하산',desc:'Schwarzsee(2,583m) 잠깐 하차. Matterhorn 트레일 입구 + 호수 반영 포토스팟',map:'Schwarzsee Zermatt'},
+   {t:'14:30',em:'🛍',ib:'#FAEEDA',ic:'#633806',name:'Zermatt 마을 자유 시간',desc:'마지막 기념품 쇼핑. Bahnhofstrasse'},
+   {t:'17:00',em:'🍺',ib:'#FAEEDA',ic:'#633806',name:'Papperla Pub',desc:'현지 스키 강사 단골 바. 생맥주. 관광객 거의 없음',map:'Papperla Pub Zermatt',tag:'tip'},
+  ],
+  dinner:{opts:[
+   {em:'🫕',name:'Whymper Stube',desc:'어제 못 갔다면 오늘. Raclette 추천',tags:['예약 필수'],map:'Whymper Stube Zermatt',addr:'Bahnhofstrasse 80'},
+   {em:'🍕',name:'Restaurant du Pont',desc:'편한 분위기 현지 레스토랑',tags:['현지인'],map:'Restaurant du Pont Zermatt',addr:'Zermatt'},
+  ],picked:1}},
+  {date:'6/10',title:'Montreux 이동',sub:'→ 기차 09:00 출발',dot:false,items:[
+   {t:'07:30',em:'🏔',ib:'#FAEEDA',ic:'#633806',name:'마지막 Matterhorn 작별',desc:'역 광장에서 아침 조망'},
+   {t:'09:00',em:'🚂',ib:'#D3D1C7',ic:'#5F5E5A',name:'Zermatt → Visp → Montreux',desc:'총 약 2시간 20분 · Lake Geneva 포도밭 구간 환상',map:'Zermatt Bahnhof'},
+   {t:'11:21',em:'📍',ib:'#ED93B1',ic:'#72243E',name:'Montreux 도착',desc:'역에서 Lake Geneva 도보 5분'},
+  ]}
+ ]},
+
+{name:'Montreux',short:'몽트뢰',dates:'June 10~12',color:'#993556',nights:2,
+ stats:[{n:'2박',l:'숙박'},{n:'Gruyères',l:'당일치기'},{n:'1h 16m',l:'→ Geneva'}],
+ train:{title:'Montreux → Geneva Airport (June 12)',warn:'⚠ 11:40 비행기 → 08:12 탑승 절대 필수! 07:30 역 도착 목표',segs:[
+  {from:'Montreux',dep:'08:12',to:'Geneva Airport',arr:'09:28',dur:'1시간 16분',note:'SBB 직행 · CHF 27~'}
+ ]},
+ days:[
+  {date:'6/10',title:'오후 도착 + Lake Geneva',sub:'Montreux 도착 11:21',dot:true,items:[
+   {t:'12:00',em:'🐟',ib:'#ED93B1',ic:'#72243E',name:'점심 — Brasserie des Alpes',desc:'Lake Geneva 테라스. Fondue + Perche 생선 튀김',map:'Brasserie des Alpes Montreux'},
+   {t:'14:00',em:'🎵',ib:'#ED93B1',ic:'#72243E',name:'Freddie Mercury 동상 & 호수 산책로',desc:'Quai des Fleurs · 허니문 사진 스팟',map:'Freddie Mercury statue Montreux',hl:true,hs:'포토스팟'},
+   {t:'16:00',em:'🍇',ib:'#ED93B1',ic:'#72243E',name:'Lavaux 포도밭 (UNESCO)',desc:'기차로 15분 · 생와인 시음 무료 · Epesses 마을 추천',map:'Lavaux vineyard Epesses',hl:true,hs:'강력추천',tag:'tip'},
+  ],
+  dinner:{opts:[
+   {em:'⭐',name:'Le Pont de Brent',desc:'미슐랭 1스타. 신혼여행 특별 저녁. 스마트 캐주얼 드레스코드',tags:['미슐랭 1스타','예약 필수'],map:'Le Pont de Brent Montreux',addr:'Route de Blonay 1'},
+   {em:'🐟',name:'Brasserie des Alpes',desc:'Lake Geneva 테라스 석양. Fondue + 생선',tags:['테라스','낭만'],map:'Brasserie des Alpes Montreux',addr:'Grand-Rue 35'},
+  ],picked:0}},
+  {date:'6/11',title:'Gruyères 당일치기 + 마지막 밤',sub:'치즈 · 초콜릿 · 중세 성',dot:true,items:[
+   {t:'08:30',em:'🚂',ib:'#ED93B1',ic:'#72243E',name:'Montreux → Gruyères 출발',desc:'GoldenPass MOB 열차 · Montbovon 환승 · 총 약 1시간 10분 · Swiss Travel Pass 무료',map:'Montreux Bahnhof',hl:true,hs:'당일치기'},
+   {t:'09:40',em:'📍',ib:'#ED93B1',ic:'#72243E',name:'Gruyères 역 도착',desc:'마을까지 도보 15분 또는 버스 5분'},
+   {t:'10:00',em:'🧀',ib:'#ED93B1',ic:'#72243E',name:'La Maison du Gruyère',desc:'Gruyère 치즈 제조 견학. 시식 포함. 역 바로 앞 · 09:00~18:30 · CHF 7~',map:'La Maison du Gruyère cheese factory',hl:true,hs:'필수',tag:'ok'},
+   {t:'11:00',em:'🏰',ib:'#ED93B1',ic:'#72243E',name:'Gruyères 중세 마을 & Château de Gruyères',desc:'차 없는 중세 마을 · 성에서 언덕 뷰 감상 · CHF 12~ / Swiss Travel Pass 무료',map:'Château de Gruyères',hl:true,hs:'필수'},
+   {t:'12:30',em:'🫕',ib:'#ED93B1',ic:'#72243E',name:'점심 — Gruyères 마을 레스토랑',desc:'진짜 Gruyère 치즈 Fondue. La Fleur de Lys 추천',map:'La Fleur de Lys Gruyères',hl:true,hs:'필수',tag:'rec'},
+   {t:'14:00',em:'🍫',ib:'#ED93B1",ic:"#72243E',name:'Maison Cailler 초콜릿 공장 (Broc)',desc:'버스로 10분. Swiss 가장 오래된 초콜릿 브랜드. 무료 시식 천국. 09:00~18:00',map:'Maison Cailler chocolate factory Broc',hl:true,hs:'강력추천',tag:'ok'},
+   {t:'16:00',em:'🚂',ib:'#ED93B1',ic:'#72243E',name:'Gruyères → Montreux 귀환',desc:'약 1시간 10분 · 17:10 Montreux 도착'},
+   {t:'17:30',em:'⛵',ib:'#ED93B1',ic:'#72243E',name:'Lake Geneva 석양 산책',desc:'마지막 저녁 전 호수 산책'},
+   {t:'22:00',em:'⚠️',ib:'#FCEBEB',ic:'#791F1F',name:'짐 완전 패킹 완료',desc:'여권·티켓·예약확인서 확인 · 내일 07:30 역 출발!'},
+  ],
+  dinner:{opts:[
+   {em:'⭐',name:'Le Pont de Brent',desc:'어제 못 갔다면 마지막 특별 저녁',tags:['미슐랭 1스타','예약 필수'],map:'Le Pont de Brent Montreux',addr:'Route de Blonay 1'},
+   {em:'🐟',name:'Brasserie des Alpes',desc:'마지막 저녁. Lake Geneva 석양',tags:['석양 뷰'],map:'Brasserie des Alpes Montreux',addr:'Grand-Rue 35'},
+   {em:'🍷',name:'Lavaux 와이너리 레스토랑',desc:'Cully 마을 와이너리. 현지 와인 + 치즈',tags:['와인','현지인'],map:'Cully restaurant Lavaux',addr:'Cully · 기차 15분'},
+  ],picked:1}},
+  {date:'6/12',title:'귀국일',sub:'✈ Geneva Airport 11:40',dot:false,items:[
+   {t:'07:00',em:'🏨',ib:'#ED93B1',ic:'#72243E',name:'이른 체크아웃',desc:'짐 미리 준비. 택시 전날 예약 권장'},
+   {t:'07:30',em:'📍',ib:'#D3D1C7',ic:'#5F5E5A',name:'Montreux 역 도착',desc:'절대 늦으면 안 됨!',map:'Montreux Bahnhof'},
+   {t:'08:12',em:'🚂',ib:'#D3D1C7',ic:'#5F5E5A',name:'Montreux → Geneva Airport 출발',desc:'SBB 직행 1시간 16분 · CHF 27~',map:'Montreux Bahnhof',hl:true,hs:'출발필수'},
+   {t:'09:28',em:'✈',ib:'#D3D1C7',ic:'#5F5E5A',name:'Geneva Airport 도착',desc:'체크인 2시간 여유'},
+   {t:'11:40',em:'🛫',ib:'#D3D1C7',ic:'#5F5E5A',name:'귀국 비행기 출발',desc:'아름다운 스위스 허니문 마무리!'},
+  ]}
+ ]},
+];
+
+const CHECKLIST=[
+ {group:'🔴 지금 당장 예약',bg:'#fff0f0',tc:'#c0392b',items:[
+  {n:'Jungfraujoch 티켓',d:'jungfrau.ch · 성수기 매진 빠름 · Good Morning Ticket 할인',url:'https://www.jungfrau.ch',urg:'지금 바로'},
+  {n:'Matterhorn Glacier Paradise',d:'matterhornparadise.ch · CHF 100~ · 날씨 좋은 날 선택',url:'https://www.matterhornparadise.ch',urg:'지금 바로'},
+  {n:'Whymper Stube (Zermatt)',d:'허니문 언급 시 창가 자리 요청. 저녁 일찍 마감',url:'https://www.google.com/maps/search/?api=1&query=Whymper+Stube+Zermatt',urg:'지금 바로'},
+  {n:'Le Pont de Brent (Montreux)',d:'미슐랭 1스타 · 수주 전 예약 권장',url:'https://www.google.com/maps/search/?api=1&query=Le+Pont+de+Brent+Montreux',urg:'지금 바로'},
+ ]},
+ {group:'🟡 1~2주 전',bg:'#fff9f0',tc:'#c05600',items:[
+  {n:'Gornergrat 열차 (Zermatt)',d:'gornergrat.ch · 일몰 시간대 빠름',url:'https://www.gornergrat.ch',urg:'1~2주 전'},
+  {n:'Grindelwald First 티켓',d:'Adventure Package 추천 · CHF 68~ · Swiss Travel Pass 50% 할인',url:'https://grindelwald.swiss',urg:'1~2주 전'},
+  {n:'Pilatus 왕복권 (Luzern)',d:'pilatus.ch · 온라인 구매 추천',url:'https://www.pilatus.ch',urg:'1~2주 전'},
+  {n:'Josef 레스토랑 (Zürich)',d:'예약 없으면 못 들어갈 수 있음',url:'https://www.google.com/maps/search/?api=1&query=Restaurant+Josef+Zurich',urg:'1~2주 전'},
+  {n:'Maison Cailler 초콜릿 공장',d:'cailler.ch · 성수기 대기. 온라인 사전 구매 추천',url:'https://www.cailler.ch',urg:'1~2주 전'},
+ ]},
+ {group:'🟢 현장 구매 가능',bg:'#f0fff4',tc:'#1e8449',items:[
+  {n:'Swiss Travel Pass',d:'출발 전 온라인 구매. 기차·버스·페리 무제한. myswitzerland.com',url:'https://www.myswitzerland.com',urg:'불필요'},
+  {n:'Trümmelbach Falls',d:'현장 구매 가능. CHF 11',url:'',urg:'불필요'},
+  {n:'Château de Chillon',d:'현장 구매. Swiss Travel Pass 무료',url:'',urg:'불필요'},
+  {n:'La Maison du Gruyère',d:'현장 구매 가능. CHF 7~',url:'',urg:'불필요'},
+  {n:'일반 식당들',d:'Wirtshaus Galliker, Onkel Tom\'s, Brasserie Johanniter 등',url:'',urg:'불필요'},
+ ]},
+];
+
+const PACKING=[
+ {title:'📋 필수 서류',items:[
+  {n:'여권',d:'유효기간 6개월 이상',must:true},{n:'항공권 예약확인서',d:'인쇄 or 스크린샷',must:true},
+  {n:'호텔 예약확인서',d:'각 도시별',must:true},{n:'여행자 보험 증서',d:'긴급연락처 저장',must:true},
+  {n:'Swiss Travel Pass',d:'앱에 등록',must:true},{n:'신용카드',d:'Visa/Mastercard 2장',must:true},
+ ]},
+ {title:'🧥 의류',items:[
+  {n:'방한 패딩·플리스',d:'정상 0~-5도',must:true},{n:'방수 재킷 Gore-Tex',d:'알프스 날씨 변화',must:true},
+  {n:'등산 레깅스',d:'하이킹용',must:true},{n:'얇은 긴팔 2~3장',d:'레이어링'},
+  {n:'반팔 3~4장',d:'마을 관광용'},{n:'스마트 캐주얼 1세트',d:'미슐랭 레스토랑',must:true},
+  {n:'방수 장갑 & 모자',d:'정상 방문 필수',must:true},{n:'얇은 목도리',d:'고산 바람 차단'},
+ ]},
+ {title:'👟 신발',items:[
+  {n:'등산화 (방수)',d:'하이킹용. 필수',must:true},{n:'운동화',d:'마을 관광용'},
+  {n:'드레스 슈즈',d:'미슐랭 레스토랑용'},
+ ]},
+ {title:'💊 건강·고산 대비',items:[
+  {n:'고산 증세 약 Diamox',d:'의사 처방 후 챙기기',must:true},{n:'두통약 타이레놀',d:'고산 두통 대비',must:true},
+  {n:'자외선 차단제 SPF50+',d:'고산 자외선 강렬',must:true},{n:'립밤 SPF',d:'건조한 고산 기후'},
+  {n:'소화제',d:'음식 과다 대비'},{n:'밴드·진통 연고',d:'물집 대비'},
+ ]},
+ {title:'📱 전자기기',items:[
+  {n:'유럽 어댑터 Type J',d:'스위스 전용 콘센트',must:true},{n:'보조 배터리',d:'하루 종일 외출'},
+  {n:'카메라 & 여분 배터리',d:'추위에 배터리 빨리 닳음',must:true},{n:'충전 케이블 세트',d:'여분 1개 추천'},
+ ]},
+ {title:'🎒 기타',items:[
+  {n:'데이팩 20~25L',d:'하이킹·당일치기용',must:true},{n:'물통 500ml 이상',d:'고산 수분 보충',must:true},
+  {n:'선글라스',d:'고산 자외선·눈 반사',must:true},{n:'에너지 바·간식',d:'하이킹 중 에너지'},
+  {n:'우산 or 우비',d:'알프스 갑작스런 소나기'},{n:'비닐백 여러 장',d:'젖은 옷 분리'},
+ ]},
+];
+
+function renderTabs(){
+  document.getElementById('city-tabs').innerHTML=CITIES.map((c,i)=>
+    `<div class="ctab${i===curCity?' on':''}" style="--cc:${c.color}" onclick="swCity(${i})"><span class="ctab-name">${c.short}</span></div>`
+  ).join('');
+}
+
+function swCity(i){curCity=i;renderTabs();renderCity();}
+function switchNav(n){
+  curNav=n;
+  [0,1,2].forEach(i=>{document.getElementById('nav'+i).classList.toggle('on',i===n);});
+  if(n===0)renderCity();
+  else if(n===1)renderChecklist();
+  else renderPacking();
+}
+
+function renderCity(){
+  const C=CITIES[curCity];
+  document.body.style.setProperty('--cc',C.color);
+  let h='';
+  h+=`<div class="city-banner" style="background:${C.color}">
+    <h2>${C.name}</h2>
+    <div class="cb-dates">${C.dates} · ${C.nights}박</div>
+    <div class="cb-stats">${C.stats.map(s=>`<div class="cb-stat"><div class="cb-stat-n">${s.n}</div><div class="cb-stat-l">${s.l}</div></div>`).join('')}</div>
+  </div>`;
+
+  // Train card
+  const tr=C.train;
+  h+=`<div class="sec-lbl">🚂 다음 도시 이동</div>
+  <div class="train-banner">
+    <div class="train-banner-top" style="background:${C.color}">
+      <span>🚂 ${tr.title}</span>
+    </div>
+    <div class="train-segs">`;
+  tr.segs.forEach((s,si)=>{
+    h+=`<div class="train-seg">
+      <div class="seg-left"><div class="seg-dep">${s.dep||''}</div><div class="seg-from">${s.from}</div></div>
+      <div class="seg-arrow"><div class="seg-dot"></div><div class="seg-line"></div></div>
+      <div class="seg-right"><div class="seg-to">→ ${s.to} <span style="color:#8e8e93;font-size:11px">${s.arr||''}</span></div><div class="seg-arr">${s.dur}</div><div class="seg-note">${s.note}</div></div>
+    </div>`;
+  });
+  h+=`</div>`;
+  if(tr.warn)h+=`<div class="train-warn">⚠️ ${tr.warn}</div>`;
+  h+=`</div>`;
+
+  h+=`<div class="sec-lbl">📅 날짜별 일정</div>`;
+
+  C.days.forEach((day,di)=>{
+    const key=`${curCity}_${di}`;
+    const bdgHtml=day.dot?`<div class="day-badge" style="background:${C.color}22;color:${C.color}">주요일</div>`:'';
+    h+=`<div class="day-card">
+      <div class="day-hdr" onclick="togDay(${di})">
+        <div class="day-date">${day.date}</div>
+        <div class="day-info"><div class="day-title">${day.title}</div><div class="day-sub">${day.sub}</div></div>
+        <div class="day-right">${bdgHtml}<div class="day-chev" id="dc${di}">›</div></div>
+      </div>
+      <div class="day-body" id="dd${di}">`;
+
+    // Special boxes
+    if(day.special==='jf'){
+      h+=`<div class="tip-box"><div class="tip-title">전략 — Eiger Express 올라가기 · Lauterbrunnen 하산</div><div class="tip-desc">두 루트 모두 경험! Good Morning Ticket CHF 20 할인 + 구름 없는 뷰 + 적은 인파</div></div>
+      <div class="warn-box"><div class="warn-icon">⚠️</div><div class="warn-text">고산 증세 대비 — 물 충분히 · 술 금지 · 천천히 걷기 · 두통 시 실내 휴식. 3,454m = 한라산의 약 2배 높이</div></div>`;
+    }
+    if(day.special==='gp'){
+      h+=`<div class="tip-box"><div class="tip-title">Matterhorn Glacier Paradise — 유럽 최고 케이블카</div><div class="tip-desc">3,883m · 스위스·프랑스·이탈리아 3개국 조망 · 38개 4,000m급 봉우리 + 14개 빙하. 날씨 맑은 날 필수!</div></div>`;
+    }
+
+    // Timeline
+    h+=`<div class="tl">`;
+    (day.items||[]).forEach(it=>{
+      const hlTag=it.hl?`<span class="hstar">${it.hs}</span>`:'';
+      const tagMap={must:'tag-must',ok:'tag-ok',tip:'tag-tip',rec:'tag-rec'};
+      const tagLabels={must:'예약필수',ok:'현지추천',tip:'현지팁',rec:'예약권장'};
+      const tagHtml=it.tag?`<span class="tag ${tagMap[it.tag]}">${tagLabels[it.tag]}</span>`:'';
+      const mapHtml=it.map?`<a class="map-btn" href="${gm(it.map)}" target="_blank">📍 지도 보기</a>`:'';
+      h+=`<div class="tl-item">
+        <div class="tl-left"><div class="tl-time">${it.t||''}</div></div>
+        <div class="tl-icon" style="background:${it.ib}">${it.em}</div>
+        <div class="tl-content">
+          <div class="tl-name${it.hl?' hl':''}">${hlTag}${it.name}</div>
+          <div class="tl-desc">${it.desc}</div>
+          <div class="tl-tags">${tagHtml}${mapHtml}</div>
+        </div>
+      </div>`;
+    });
+    h+=`</div>`;
+
+    // Dinner section - separated
+    if(day.dinner){
+      const d=day.dinner;
+      const sel=picks[key]!=null?picks[key]:d.picked;
+      h+=`<div class="dinner-section">
+        <div class="dinner-title">🍽 저녁 식당 — 탭해서 선택</div>
+        <div class="dinner-opts">`;
+      d.opts.forEach((o,oi)=>{
+        const pk=sel===oi;
+        h+=`<div class="dinner-opt${pk?' picked':''}" onclick="pickDin(${di},${oi})">
+          <div class="dinner-em">${o.em}</div>
+          <div class="dinner-info">
+            <div class="dinner-name">${o.name}${pk?`<span class="dinner-picked-badge">선택됨</span>`:''}</div>
+            <div class="dinner-desc">${o.desc}</div>
+            <div class="dinner-tags">${(o.tags||[]).map(t=>`<span class="tag tag-tip">${t}</span>`).join('')}</div>
+            <div class="dinner-foot">
+              <span class="dinner-addr">${o.addr||''}</span>
+              <a class="map-btn" href="${gm(o.map)}" target="_blank">📍 지도</a>
+            </div>
+          </div>
+        </div>`;
+      });
+      h+=`</div></div>`;
+    }
+
+    h+=`</div></div>`;
+  });
+
+  document.getElementById('body').innerHTML=h;
+}
+
+function togDay(i){
+  const b=document.getElementById('dd'+i),c=document.getElementById('dc'+i);
+  const o=b.classList.contains('op');
+  document.querySelectorAll('.day-body').forEach(x=>x.classList.remove('op'));
+  document.querySelectorAll('.day-chev').forEach(x=>{x.classList.remove('op');x.textContent='›';});
+  if(!o){b.classList.add('op');c.classList.add('op');c.textContent='⌄';}
+}
+
+function pickDin(di,oi){
+  const key=`${curCity}_${di}`;picks[key]=oi;renderCity();
+  const b=document.getElementById('dd'+di),c=document.getElementById('dc'+di);
+  b.classList.add('op');c.classList.add('op');c.textContent='⌄';
+}
+
+function renderChecklist(){
+  document.body.style.setProperty('--cc','#444441');
+  let done=Object.values(ck).filter(v=>v).length;
+  const total=CHECKLIST.reduce((a,g)=>a+g.items.length,0);
+  let h=`<div class="prog-wrap"><div class="prog-bar"><div class="prog-fill" style="width:${Math.round(done/total*100)}%"></div></div><div class="prog-text">완료 ${done}/${total}</div></div>`;
+  CHECKLIST.forEach(g=>{
+    h+=`<div class="ck-section"><div class="ck-group-title" style="background:${g.bg};color:${g.tc}">${g.group}</div>`;
+    g.items.forEach((it,ii)=>{
+      const k=g.group+'_'+ii,chk=ck[k];
+      h+=`<div class="ck-item${chk?' done':''}" onclick="toggleCk('${k}')">
+        <div class="ck-box${chk?' chk':''}">${chk?'✓':''}</div>
+        <div>
+          <div class="ck-name">${it.n}</div>
+          <div class="ck-desc">${it.d}</div>
+          ${it.url?`<a class="ck-link" href="${it.url}" target="_blank">🔗 바로가기</a>`:''}
+          <div style="margin-top:4px"><span class="tag ${it.urg==='지금 바로'?'tag-must':it.urg==='1~2주 전'?'tag-rec':'tag-ok'}">${it.urg}</span></div>
+        </div>
+      </div>`;
+    });
+    h+=`</div>`;
+  });
+  document.getElementById('body').innerHTML=h;
+}
+
+function toggleCk(k){ck[k]=!ck[k];renderChecklist();}
+
+function renderPacking(){
+  document.body.style.setProperty('--cc','#185FA5');
+  let gi=0;
+  const allItems=PACKING.flatMap(c=>c.items);
+  const done=allItems.filter((_,i)=>pk[i]).length;
+  const total=allItems.length;
+  let h=`<div class="prog-wrap"><div class="prog-bar"><div class="prog-fill" style="width:${Math.round(done/total*100)}%"></div></div><div class="prog-text">챙긴 것 ${done}/${total}</div></div>`;
+  PACKING.forEach(cat=>{
+    h+=`<div class="pack-cat-title">${cat.title}</div><div class="pack-grid">`;
+    cat.items.forEach(it=>{
+      const k=gi;gi++;const chk=pk[k];
+      h+=`<div class="pack-item${chk?' done':''}" onclick="togglePack(${k})">
+        <div class="pack-chk${chk?' on':''}">${chk?'✓':''}</div>
+        <div>
+          <div class="pack-name">${it.n}</div>
+          <div class="pack-desc">${it.d}</div>
+          ${it.must&&!chk?`<div class="pack-must">⚡ 필수</div>`:''}
+        </div>
+      </div>`;
+    });
+    h+=`</div>`;
+  });
+  document.getElementById('body').innerHTML=h;
+}
+
+function togglePack(k){pk[k]=!pk[k];renderPacking();}
+
+// D-day
+const dep=new Date(2026,5,1);
+const diff=Math.ceil((dep-new Date())/864e5);
+document.getElementById('ddnum').textContent=diff>0?'D-'+diff:'출발!';
+
+renderTabs();renderCity();
+</script>
+</body>
+</html>
